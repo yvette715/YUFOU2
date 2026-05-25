@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浴佛節心靈小學堂</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f7f4ef;
+            color: #4a4540;
+        }
+        .serif { font-family: 'Noto Serif TC', serif; }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .transition-opacity { transition: opacity 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-2xl w-full bg-white/80 backdrop-blur-sm p-8 rounded-3xl border border-stone-200 card-shadow">
+        <header class="text-center mb-8">
+            <h1 class="serif text-3xl font-bold text-stone-700 mb-2">浴佛節心靈小學堂</h1>
+            <p class="text-stone-500">透過測驗，洗滌心中的塵垢，獲得智慧與寧靜</p>
+        </header>
+
+        <div id="quiz-ui" class="transition-opacity">
+            <!-- 題目渲染區 -->
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "浴佛節是為了紀念佛陀誕生，請問是農曆的幾月幾號？", a: ["四月初六", "四月初八", "五月初一"], correct: 1 },
+            { q: "悉達多太子是在哪一個花園中誕生的？", a: ["侏羅紀公園", "藍毗尼園", "桃花源"], correct: 1 },
+            { q: "太子出生時向四方各走了幾步？", a: ["3 步", "7 步", "10 步"], correct: 1 },
+            { q: "浴佛的核心精神除了「外沐佛身」，還有一句是什麼？", a: ["內淨自心", "考試歐趴", "天天開心"], correct: 0 },
+            { q: "浴佛可以洗去我們內心的「三毒」污垢，請問是哪三毒？", a: ["毒蛇、毒蜘蛛、毒蠍子", "焦慮、失眠、掉頭髮", "貪、瞋、癡"], correct: 2 }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const quizUI = document.getElementById('quiz-ui');
+
+        function renderQuestion() {
+            if (currentIndex >= quizData.length) {
+                renderResult();
+                return;
+            }
+
+            const item = quizData[currentIndex];
+            answered = false;
+
+            quizUI.innerHTML = `
+                <div class="space-y-6 animate-in fade-in duration-500">
+                    <div class="flex justify-between text-sm text-stone-400 mb-4">
+                        <span>題目 ${currentIndex + 1} / ${quizData.length}</span>
+                        <span>得分: ${score}</span>
+                    </div>
+                    <h2 class="serif text-xl font-medium text-stone-800 leading-relaxed">${item.q}</h2>
+                    <div class="space-y-3" id="options-container">
+                        ${item.a.map((opt, idx) => `
+                            <button onclick="checkAnswer(${idx})" 
+                                class="w-full text-left p-4 rounded-xl border border-stone-200 hover:bg-stone-100 transition-colors duration-200">
+                                ${String.fromCharCode(65 + idx)}. ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback" class="hidden p-4 rounded-xl text-center font-medium"></div>
+                </div>
+            `;
+        }
+
+        function checkAnswer(idx) {
+            if (answered) return;
+            answered = true;
+            
+            const item = quizData[currentIndex];
+            const feedback = document.getElementById('feedback');
+            const buttons = document.querySelectorAll('#options-container button');
+            
+            feedback.classList.remove('hidden');
+            if (idx === item.correct) {
+                score++;
+                feedback.innerHTML = "答對了！";
+                feedback.className = "p-4 rounded-xl text-center font-medium bg-emerald-50 text-emerald-800";
+                buttons[idx].classList.add('bg-emerald-100', 'border-emerald-200');
+            } else {
+                feedback.innerHTML = "再試試看！";
+                feedback.className = "p-4 rounded-xl text-center font-medium bg-rose-50 text-rose-800";
+                buttons[idx].classList.add('bg-rose-100', 'border-rose-200');
+                buttons[item.correct].classList.add('bg-emerald-100', 'border-emerald-200');
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                renderQuestion();
+            }, 1500);
+        }
+
+        function renderResult() {
+            quizUI.innerHTML = `
+                <div class="text-center space-y-6 py-6">
+                    <div class="text-6xl">🪷</div>
+                    <h2 class="serif text-2xl font-bold text-stone-700">測驗完成</h2>
+                    <p class="text-lg text-stone-600 mb-6">您總共答對了 ${score} / ${quizData.length} 題。</p>
+                    
+                    <div class="mt-8 p-6 bg-stone-50 rounded-2xl text-left border border-stone-100 space-y-6">
+                        <h3 class="serif text-xl font-bold text-stone-700 text-center border-b border-stone-200 pb-4">心靈反思簡答</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-stone-600 mb-1">1. 您最想洗掉生活中的一個煩惱或壓力，為什麼？</label>
+                                <textarea id="r1" rows="2" class="w-full p-3 rounded-lg border border-stone-200 focus:ring-2 focus:ring-stone-400 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-stone-600 mb-1">2. 貪（想要的太多）、瞋（焦躁生氣）、癡（執著），哪一個最常卡在您的生活中？影響為何？</label>
+                                <textarea id="r2" rows="2" class="w-full p-3 rounded-lg border border-stone-200 focus:ring-2 focus:ring-stone-400 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-stone-600 mb-1">3. 最近一次感覺到平靜和自在是什麼時候？</label>
+                                <textarea id="r3" rows="2" class="w-full p-3 rounded-lg border border-stone-200 focus:ring-2 focus:ring-stone-400 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-stone-600 mb-1">4. 最後，您想對下一位同學留下什麼祝福？</label>
+                                <textarea id="r4" rows="2" class="w-full p-3 rounded-lg border border-stone-200 focus:ring-2 focus:ring-stone-400 outline-none"></textarea>
+                            </div>
+                        </div>
+
+                        <button onclick="submitReflections()" class="w-full bg-stone-700 text-white py-3 rounded-xl hover:bg-stone-800 transition-all font-medium">送出心得</button>
+                        <div id="reflection-feedback" class="hidden p-3 rounded-lg text-center bg-emerald-50 text-emerald-800"></div>
+                    </div>
+
+                    <button onclick="location.reload()" 
+                        class="mt-4 px-8 py-3 bg-transparent text-stone-500 hover:text-stone-700 rounded-full transition-all underline">
+                        重新開始測驗
+                    </button>
+                </div>
+            `;
+        }
+
+        function submitReflections() {
+            const feedbacks = ['r1', 'r2', 'r3', 'r4'].map(id => document.getElementById(id).value.trim());
+            const feedbackDiv = document.getElementById('reflection-feedback');
+            
+            if (feedbacks.some(f => f === "")) {
+                feedbackDiv.innerText = "請完成所有問題，再送出您的心靈分享。";
+                feedbackDiv.className = "p-3 rounded-lg text-center bg-rose-50 text-rose-800";
+            } else {
+                feedbackDiv.innerText = "謝謝您的真誠分享！願您的內心如蓮花般清淨自在。";
+                feedbackDiv.className = "p-3 rounded-lg text-center bg-emerald-50 text-emerald-800";
+            }
+            feedbackDiv.classList.remove('hidden');
+        }
+
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
